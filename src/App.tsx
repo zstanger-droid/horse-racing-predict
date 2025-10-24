@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useKV } from '@github/spark/hooks';
 import { Toaster } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
@@ -8,11 +8,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Lightning, Trophy, ChartBar, ClockCountdown } from '@phosphor-icons/react';
-import { RaceInputForm } from '@/components/RaceInputForm';
+import { Lightning, Trophy, ChartBar, ClockCountdown, ArrowsClockwise } from '@phosphor-icons/react';
+import { RacecourseSection } from '@/components/RacecourseSection';
 import { PredictionCard } from '@/components/PredictionCard';
 import { RaceData, PredictionResult, AnalysisSession } from '@/lib/types';
-import { analyzeAllRaces, selectTopFive } from '@/lib/analysis';
+import { analyzeRace, selectTopFive } from '@/lib/analysis';
+import { fetchTodaysRaces } from '@/lib/api';
 import { toast } from 'sonner';
 
 function App() {
@@ -20,17 +21,26 @@ function App() {
   const [predictions, setPredictions] = useState<PredictionResult[]>([]);
   const [topFive, setTopFive] = useState<PredictionResult[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
   const [progress, setProgress] = useState(0);
   const [history, setHistory] = useKV<AnalysisSession[]>('analysis-history', []);
 
-  const handleAddRace = (race: RaceData) => {
-    setRaces((currentRaces) => [...currentRaces, race]);
-    toast.success(`Added ${race.raceName} to analysis queue`);
+  const fetchRaces = async () => {
+    setIsFetching(true);
+    try {
+      const todaysRaces = await fetchTodaysRaces();
+      setRaces(todaysRaces);
+      toast.success(`Loaded ${todaysRaces.length} races from today's schedule`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to fetch races');
+    } finally {
+      setIsFetching(false);
+    }
   };
 
-  const handleAnalyze = async () => {
+  const handleAutoAnalyze = async () => {
     if (races.length === 0) {
-      toast.error('Please add at least one race before analyzing');
+      await fetchRaces();
       return;
     }
 
@@ -43,10 +53,8 @@ function App() {
       const results: PredictionResult[] = [];
       
       for (let i = 0; i < races.length; i++) {
-        const prediction = await analyzeAllRaces([races[i]]);
-        if (prediction && prediction.length > 0) {
-          results.push(...prediction);
-        }
+        const prediction = await analyzeRace(races[i]);
+        results.push(prediction);
         setProgress(((i + 1) / races.length) * 100);
       }
 
@@ -72,13 +80,6 @@ function App() {
     }
   };
 
-  const handleClearRaces = () => {
-    setRaces([]);
-    setPredictions([]);
-    setTopFive([]);
-    toast.info('Cleared all races');
-  };
-
   const handleClearHistory = () => {
     setHistory([]);
     toast.info('Cleared analysis history');
@@ -89,6 +90,10 @@ function App() {
     setTopFive(session.topFive);
     toast.info('Loaded historical session');
   };
+
+  useEffect(() => {
+    fetchRaces();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -104,11 +109,22 @@ function App() {
                 AI-powered analysis using comprehensive performance metrics
               </p>
             </div>
-            {races.length > 0 && (
-              <Badge variant="secondary" className="text-base px-4 py-2">
-                {races.length} {races.length === 1 ? 'race' : 'races'} queued
-              </Badge>
-            )}
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={fetchRaces}
+                variant="outline"
+                size="sm"
+                disabled={isFetching}
+              >
+                <ArrowsClockwise size={16} className="mr-2" />
+                {isFetching ? 'Loading...' : 'Refresh Data'}
+              </Button>
+              {races.length > 0 && (
+                <Badge variant="secondary" className="text-base px-4 py-2">
+                  {races.length} {races.length === 1 ? 'race' : 'races'} loaded
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -131,54 +147,49 @@ function App() {
           </TabsList>
 
           <TabsContent value="analysis" className="space-y-6">
-            <RaceInputForm onAddRace={handleAddRace} />
-
-            {races.length > 0 && (
-              <div className="flex gap-4">
-                <Button
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing}
-                  className="flex-1"
-                  size="lg"
-                >
-                  <ChartBar size={20} className="mr-2" />
-                  {isAnalyzing ? 'Analyzing...' : `Analyze ${races.length} Race${races.length !== 1 ? 's' : ''}`}
-                </Button>
-                <Button
-                  onClick={handleClearRaces}
-                  variant="outline"
-                  disabled={isAnalyzing}
-                  size="lg"
-                >
-                  Clear Queue
-                </Button>
-              </div>
-            )}
-
-            {isAnalyzing && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Analyzing races...</span>
-                  <span className="font-medium">{Math.round(progress)}%</span>
+            {races.length === 0 ? (
+              <Alert>
+                <Lightning size={20} />
+                <AlertDescription>
+                  Loading today's races... Click "Refresh Data" to reload if needed.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <>
+                <div className="flex gap-4">
+                  <Button
+                    onClick={handleAutoAnalyze}
+                    disabled={isAnalyzing}
+                    className="flex-1"
+                    size="lg"
+                  >
+                    <ChartBar size={20} className="mr-2" />
+                    {isAnalyzing ? 'Analyzing...' : `Analyze All ${races.length} Races`}
+                  </Button>
                 </div>
-                <Progress value={progress} className="h-2" />
-              </div>
-            )}
 
-            {predictions.length > 0 && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold">All Predictions</h2>
-                  <span className="text-sm text-muted-foreground">
-                    {predictions.length} {predictions.length === 1 ? 'result' : 'results'}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-4">
-                  {predictions.map((prediction) => (
-                    <PredictionCard key={prediction.raceId} prediction={prediction} />
-                  ))}
-                </div>
-              </div>
+                {isAnalyzing && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Analyzing races with AI...</span>
+                      <span className="font-medium">{Math.round(progress)}%</span>
+                    </div>
+                    <Progress value={progress} className="h-2" />
+                  </div>
+                )}
+
+                {predictions.length > 0 && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-semibold">Predictions by Racecourse</h2>
+                      <span className="text-sm text-muted-foreground">
+                        {predictions.length} {predictions.length === 1 ? 'result' : 'results'}
+                      </span>
+                    </div>
+                    <RacecourseSection predictions={predictions} />
+                  </div>
+                )}
+              </>
             )}
           </TabsContent>
 
@@ -187,7 +198,7 @@ function App() {
               <Alert>
                 <Trophy size={20} />
                 <AlertDescription>
-                  No predictions yet. Analyze some races to see your top 5 picks here.
+                  No predictions yet. Analyze races to see your top 5 picks here.
                 </AlertDescription>
               </Alert>
             ) : (

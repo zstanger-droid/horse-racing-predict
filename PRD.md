@@ -12,19 +12,26 @@ The app processes structured racing data through AI analysis, manages prediction
 
 ## Essential Features
 
-### Race Data Input
-- **Functionality**: Users input or paste comprehensive racing data including horse metrics, jockey/trainer stats, race conditions, and market signals
-- **Purpose**: Gather all necessary variables for AI-powered prediction analysis
-- **Trigger**: User clicks "Add Race" or pastes structured data into the input form
-- **Progression**: Click input button → Enter/paste race details → System validates data completeness → Race added to analysis queue → Visual confirmation
-- **Success criteria**: All critical metrics captured, data validated for completeness, clear feedback on missing fields
+### Automatic Race Data Loading
+- **Functionality**: Application automatically fetches today's race schedule from APIs on load, including all major racecourses with comprehensive horse data
+- **Purpose**: Eliminate manual data entry, provide instant access to current racing information
+- **Trigger**: Automatic on app load, or manual refresh via "Refresh Data" button
+- **Progression**: App loads → Fetches API data → Parses race information → Displays race count → Ready for analysis
+- **Success criteria**: All races loaded with complete metrics, clear loading state, error handling for API failures
 
-### AI-Powered Race Analysis
+### AI-Powered Race Analysis with Gemini
 - **Functionality**: Gemini analyzes each race using the comprehensive metrics framework (performance, human influence, context, market signals, advanced modeling)
 - **Purpose**: Apply sophisticated pattern recognition to identify winning probabilities based on multi-dimensional racing data
-- **Trigger**: User clicks "Analyze Races" after inputting race data
-- **Progression**: Click analyze → Loading state with progress → Gemini processes each race → Confidence scores calculated → Results displayed with reasoning
-- **Success criteria**: Each race produces a ranked prediction with confidence level, analysis completes within reasonable time, reasoning is transparent
+- **Trigger**: User clicks "Analyze All Races" button after data loads
+- **Progression**: Click analyze → Progress bar shows race-by-race analysis → Gemini processes each race with detailed prompts → Results grouped by racecourse → Top 5 extracted
+- **Success criteria**: Each race produces a ranked prediction with confidence level, analysis completes efficiently, reasoning is transparent and data-driven
+
+### Racecourse-Grouped Display
+- **Functionality**: Predictions are automatically organized by racecourse with visual grouping and racecourse-level summaries
+- **Purpose**: Make it easy to focus on specific venues and see all races at a track together
+- **Trigger**: Automatic after analysis completes
+- **Progression**: Analysis completes → Results grouped by track name → Each track section shows race count and top pick → Races sorted by time → Expandable details
+- **Success criteria**: Clear visual hierarchy, track-level insights visible, easy navigation between venues
 
 ### Top 5 Winners Selection
 - **Functionality**: Automatically identifies the 5 highest-confidence predictions across all analyzed races
