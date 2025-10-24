@@ -30,7 +30,7 @@ function App() {
     try {
       const todaysRaces = await fetchTodaysRaces();
       setRaces(todaysRaces);
-      toast.success(`Loaded ${todaysRaces.length} races with realistic racing data`);
+      toast.success(`Loaded ${todaysRaces.length} races with comprehensive racing data`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to load races');
     } finally {
@@ -106,7 +106,7 @@ function App() {
                 Horse Racing AI Predictor
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Realistic race data analyzed by AI for winning predictions
+                AI-powered predictions with realistic race simulations
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ function App() {
                 disabled={isFetching}
               >
                 <ArrowsClockwise size={16} className="mr-2" />
-                {isFetching ? 'Loading...' : 'Refresh Data'}
+                {isFetching ? 'Generating...' : 'New Races'}
               </Button>
               {races.length > 0 && (
                 <Badge variant="secondary" className="text-base px-4 py-2">
@@ -152,8 +152,8 @@ function App() {
                 <Lightning size={20} />
                 <AlertDescription>
                   {isFetching 
-                    ? 'Loading today\'s races and generating realistic racing data...' 
-                    : 'No races loaded. Click "Refresh Data" to load today\'s races.'}
+                    ? 'Generating today\'s races with comprehensive racing data...' 
+                    : 'No races loaded. Click "Refresh Data" to generate today\'s races.'}
                 </AlertDescription>
               </Alert>
             ) : (

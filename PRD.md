@@ -12,12 +12,13 @@ The app processes structured racing data through AI analysis, manages prediction
 
 ## Essential Features
 
-### Automatic Race Data Loading
-- **Functionality**: Application generates realistic race data on load with comprehensive racing metrics including horse histories, jockey/trainer statistics, and performance data (Note: Live API integration encounters CORS restrictions in browser environment; mock data provides realistic racing scenarios for AI analysis)
-- **Purpose**: Provide instant access to realistic racing information for AI analysis and prediction demonstration
-- **Trigger**: Automatic on app load, or manual refresh via "Refresh Data" button
+### Automatic Race Data Generation
+- **Functionality**: Application generates realistic race data with comprehensive racing metrics including horse histories, jockey/trainer statistics, and performance data using sophisticated simulation algorithms
+- **Purpose**: Provide instant access to realistic racing information for AI analysis without requiring external API dependencies
+- **Trigger**: Automatic on app load, or manual generation via "New Races" button
 - **Progression**: App loads → Generates realistic race data with varied racecourses, horses, and metrics → Displays race count → Ready for analysis
-- **Success criteria**: Realistic races loaded with varied metrics, proper data structure for AI analysis, graceful data generation, clear loading state
+- **Success criteria**: Realistic races generated with varied metrics, proper data structure for AI analysis, instant generation, clear loading state
+- **Note**: Browser-based applications cannot directly connect to external racing APIs due to CORS (Cross-Origin Resource Sharing) security restrictions. The data generator creates realistic racing scenarios that provide excellent training data for the AI prediction system.
 
 ### AI-Powered Race Analysis with Gemini
 - **Functionality**: Gemini analyzes each race using the comprehensive metrics framework (performance, human influence, context, market signals, advanced modeling)
@@ -56,11 +57,12 @@ The app processes structured racing data through AI analysis, manages prediction
 
 ## Edge Case Handling
 
-- **Incomplete Race Data**: System highlights missing critical metrics, allows analysis with warnings about reduced confidence
-- **API Failures**: Graceful error handling with retry options, cached previous analyses remain accessible
-- **Simultaneous Race Times**: Clear visual grouping by race time with countdown timers to post time
+- **Incomplete Race Data**: System generates complete data sets, ensuring all critical metrics are present for analysis
+- **Data Generation Failures**: Graceful error handling with retry options, previously generated data remains accessible
+- **Simultaneous Race Times**: Clear visual grouping by race time with proper scheduling across racecourses
 - **Conflicting Signals**: AI explanation addresses contradictory metrics (e.g., strong form but poor draw) in reasoning
 - **No Clear Winner**: Confidence scores reflect uncertainty, system may flag races as "too close to call"
+- **External API Integration**: For future versions requiring live racing data, a backend proxy service would be needed to handle CORS restrictions and API authentication
 
 ## Design Direction
 
