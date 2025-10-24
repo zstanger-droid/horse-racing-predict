@@ -1,0 +1,50 @@
+Racecourse info
+https://api.theracingapi.com/v1/racecards
+https://api.theracingapi.com/v1/racecards/{race_id}/standard
+https://api.theracingapi.com/v1/racecards/standard
+
+Horse Info
+https://api.theracingapi.com/v1/horses/search
+https://api.theracingapi.com/v1/horses/{horse_id}/results
+https://api.theracingapi.com/v1/horses/{horse_id}/analysis/distance-times
+https://api.theracingapi.com/v1/horses/{horse_id}/standard
+
+Trainer Info
+https://api.theracingapi.com/v1/trainers/search
+https://api.theracingapi.com/v1/trainers/{trainer_id}/analysis/owners
+https://api.theracingapi.com/v1/trainers/{trainer_id}/analysis/jockeys
+https://api.theracingapi.com/v1/trainers/{trainer_id}/analysis/distances
+https://api.theracingapi.com/v1/trainers/{trainer_id}/analysis/courses
+https://api.theracingapi.com/v1/trainers/{trainer_id}/analysis/horse-age
+https://api.theracingapi.com/v1/trainers/{trainer_id}/results
+
+Sire Info
+https://api.theracingapi.com/v1/sires/{sire_id}/analysis/classes
+https://api.theracingapi.com/v1/sires/{sire_id}/analysis/distances
+https://api.theracingapi.com/v1/sires/search
+
+Dam Info
+https://api.theracingapi.com/v1/dams/search
+https://api.theracingapi.com/v1/dams/{dam_id}/analysis/classes
+https://api.theracingapi.com/v1/dams/{dam_id}/analysis/distances
+
+Dam Sire Info
+https://api.theracingapi.com/v1/damsires/search
+https://api.theracingapi.com/v1/damsires/{damsire_id}/analysis/classes
+https://api.theracingapi.com/v1/damsires/{damsire_id}/analysis/distances
+
+
+Jockey Info
+https://api.theracingapi.com/v1/jockeys/search
+https://api.theracingapi.com/v1/jockeys/{jockey_id}/results
+https://api.theracingapi.com/v1/jockeys/{jockey_id}/analysis/courses
+https://api.theracingapi.com/v1/jockeys/{jockey_id}/analysis/distances
+https://api.theracingapi.com/v1/jockeys/{jockey_id}/analysis/owners
+https://api.theracingapi.com/v1/jockeys/{jockey_id}/analysis/trainers
+https://api.theracingapi.com/v1/jockeys/{j['jockey_id']}/analysis/trainers
+
+
+
+username = "UBIeJUiwIvVmo7BQLIP2nlem"
+password = "UHBxm5l0SwmMcde9Asi6LCmA "
+
