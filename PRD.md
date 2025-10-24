@@ -13,11 +13,11 @@ The app processes structured racing data through AI analysis, manages prediction
 ## Essential Features
 
 ### Automatic Race Data Loading
-- **Functionality**: Application automatically fetches today's race schedule from APIs on load, including all major racecourses with comprehensive horse data
-- **Purpose**: Eliminate manual data entry, provide instant access to current racing information
+- **Functionality**: Application automatically fetches today's race schedule from The Racing API on load, enriching data with horse histories, jockey/trainer statistics, sire/dam analysis, and comprehensive performance metrics
+- **Purpose**: Eliminate manual data entry, provide instant access to current racing information with deep data enrichment across multiple API endpoints
 - **Trigger**: Automatic on app load, or manual refresh via "Refresh Data" button
-- **Progression**: App loads → Fetches API data → Parses race information → Displays race count → Ready for analysis
-- **Success criteria**: All races loaded with complete metrics, clear loading state, error handling for API failures
+- **Progression**: App loads → Fetches racecards from API → Enriches each horse with historical data → Fetches jockey/trainer stats → Calculates advanced metrics → Displays race count → Ready for analysis
+- **Success criteria**: All races loaded with enriched metrics from multiple API sources, graceful fallback for missing data, clear loading state, error handling for API failures, 5-minute caching to optimize API usage
 
 ### AI-Powered Race Analysis with Gemini
 - **Functionality**: Gemini analyzes each race using the comprehensive metrics framework (performance, human influence, context, market signals, advanced modeling)

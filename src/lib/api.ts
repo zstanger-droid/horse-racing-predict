@@ -1,416 +1,298 @@
-import { RaceData, HorseMetrics, HumanInfluence, RaceContext, MarketSignals } from './types';
+import { RaceData } from './types';
 
-export interface RaceAPIResponse {
-  racecourse: string;
-  races: {
-    id: string;
-    name: string;
-    time: string;
-    distance: string;
-    going?: string;
-    class?: string;
-    horses: {
-      name: string;
-      number: number;
-      jockey: string;
-      trainer: string;
-      weight: number;
-      form: string;
-      odds: number;
-      draw?: number;
-      age?: number;
-      daysRest?: number;
-      jockeyWinRate?: number;
-      trainerForm?: number;
-      speedRating?: number;
-    }[];
-  }[];
+const API_BASE = 'https://api.theracingapi.com/v1';
+const API_USERNAME = 'UBIeJUiwIvVmo7BQLIP2nlem';
+const API_PASSWORD = 'UHBxm5l0SwmMcde9Asi6LCmA';
+
+const authHeader = 'Basic ' + btoa(`${API_USERNAME}:${API_PASSWORD}`);
+
+interface CachedData<T> {
+  data: T;
+  timestamp: number;
+}
+
+const cache = new Map<string, CachedData<any>>();
+const CACHE_DURATION = 5 * 60 * 1000;
+
+async function fetchAPI<T>(endpoint: string, bustCache = false): Promise<T> {
+  const cacheKey = endpoint;
+  
+  if (!bustCache) {
+    const cached = cache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+      return cached.data as T;
+    }
+  }
+
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    headers: {
+      'Authorization': authHeader,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  cache.set(cacheKey, { data, timestamp: Date.now() });
+  
+  return data as T;
 }
 
 export async function fetchTodaysRaces(): Promise<RaceData[]> {
-  const mockData: RaceAPIResponse[] = [
-    {
-      racecourse: "Ascot",
-      races: [
-        {
-          id: "ascot-1430",
-          name: "2:30 Maiden Stakes",
-          time: "14:30",
-          distance: "1m",
-          going: "Good to Firm",
-          class: "Class 4",
-          horses: [
-            {
-              name: "Thunder Strike",
-              number: 1,
-              jockey: "Ryan Moore",
-              trainer: "Aidan O'Brien",
-              weight: 126,
-              form: "32241",
-              odds: 3.5,
-              draw: 5,
-              age: 3,
-              daysRest: 21,
-              jockeyWinRate: 28.5,
-              trainerForm: 32.0,
-              speedRating: 95
-            },
-            {
-              name: "Golden Dream",
-              number: 2,
-              jockey: "William Buick",
-              trainer: "Charlie Appleby",
-              weight: 126,
-              form: "11352",
-              odds: 2.8,
-              draw: 3,
-              age: 3,
-              daysRest: 14,
-              jockeyWinRate: 25.3,
-              trainerForm: 38.5,
-              speedRating: 98
-            },
-            {
-              name: "Royal Prospect",
-              number: 3,
-              jockey: "Frankie Dettori",
-              trainer: "John Gosden",
-              weight: 129,
-              form: "2113",
-              odds: 4.2,
-              draw: 8,
-              age: 4,
-              daysRest: 28,
-              jockeyWinRate: 31.2,
-              trainerForm: 29.8,
-              speedRating: 93
-            },
-            {
-              name: "Desert Wind",
-              number: 4,
-              jockey: "Oisin Murphy",
-              trainer: "Andrew Balding",
-              weight: 124,
-              form: "43126",
-              odds: 6.5,
-              draw: 2,
-              age: 3,
-              daysRest: 35,
-              jockeyWinRate: 22.7,
-              trainerForm: 24.5,
-              speedRating: 89
-            },
-            {
-              name: "Silver Arrow",
-              number: 5,
-              jockey: "Jim Crowley",
-              trainer: "Roger Varian",
-              weight: 126,
-              form: "21543",
-              odds: 7.0,
-              draw: 6,
-              age: 3,
-              daysRest: 42,
-              jockeyWinRate: 19.8,
-              trainerForm: 21.3,
-              speedRating: 87
-            }
-          ]
-        },
-        {
-          id: "ascot-1505",
-          name: "3:05 Handicap",
-          time: "15:05",
-          distance: "1m 2f",
-          going: "Good to Firm",
-          class: "Class 3",
-          horses: [
-            {
-              name: "Midnight Runner",
-              number: 1,
-              jockey: "Ryan Moore",
-              trainer: "Aidan O'Brien",
-              weight: 133,
-              form: "11214",
-              odds: 4.0,
-              draw: 4,
-              age: 4,
-              daysRest: 21,
-              jockeyWinRate: 28.5,
-              trainerForm: 32.0,
-              speedRating: 102
-            },
-            {
-              name: "Celtic Star",
-              number: 2,
-              jockey: "William Buick",
-              trainer: "Charlie Appleby",
-              weight: 131,
-              form: "32112",
-              odds: 3.2,
-              draw: 7,
-              age: 5,
-              daysRest: 14,
-              jockeyWinRate: 25.3,
-              trainerForm: 38.5,
-              speedRating: 105
-            },
-            {
-              name: "Atlantic Breeze",
-              number: 3,
-              jockey: "Tom Marquand",
-              trainer: "William Haggas",
-              weight: 128,
-              form: "21345",
-              odds: 5.5,
-              draw: 2,
-              age: 4,
-              daysRest: 28,
-              jockeyWinRate: 21.4,
-              trainerForm: 27.6,
-              speedRating: 98
-            }
-          ]
-        }
-      ]
-    },
-    {
-      racecourse: "Newmarket",
-      races: [
-        {
-          id: "newmarket-1445",
-          name: "2:45 Fillies Stakes",
-          time: "14:45",
-          distance: "7f",
-          going: "Good",
-          class: "Class 2",
-          horses: [
-            {
-              name: "Lady Superior",
-              number: 1,
-              jockey: "Frankie Dettori",
-              trainer: "John Gosden",
-              weight: 126,
-              form: "1121",
-              odds: 2.5,
-              draw: 3,
-              age: 3,
-              daysRest: 21,
-              jockeyWinRate: 31.2,
-              trainerForm: 29.8,
-              speedRating: 108
-            },
-            {
-              name: "Queen's Gambit",
-              number: 2,
-              jockey: "Ryan Moore",
-              trainer: "Aidan O'Brien",
-              weight: 126,
-              form: "2111",
-              odds: 3.0,
-              draw: 5,
-              age: 3,
-              daysRest: 14,
-              jockeyWinRate: 28.5,
-              trainerForm: 32.0,
-              speedRating: 106
-            },
-            {
-              name: "Diamond Princess",
-              number: 3,
-              jockey: "William Buick",
-              trainer: "Charlie Appleby",
-              weight: 126,
-              form: "31211",
-              odds: 4.5,
-              draw: 1,
-              age: 3,
-              daysRest: 28,
-              jockeyWinRate: 25.3,
-              trainerForm: 38.5,
-              speedRating: 103
-            },
-            {
-              name: "Sapphire Sky",
-              number: 4,
-              jockey: "Oisin Murphy",
-              trainer: "Andrew Balding",
-              weight: 126,
-              form: "41232",
-              odds: 6.0,
-              draw: 4,
-              age: 3,
-              daysRest: 35,
-              jockeyWinRate: 22.7,
-              trainerForm: 24.5,
-              speedRating: 99
-            }
-          ]
-        },
-        {
-          id: "newmarket-1520",
-          name: "3:20 Group 3",
-          time: "15:20",
-          distance: "1m 4f",
-          going: "Good",
-          class: "Group 3",
-          horses: [
-            {
-              name: "Master Plan",
-              number: 1,
-              jockey: "Ryan Moore",
-              trainer: "Aidan O'Brien",
-              weight: 133,
-              form: "1131",
-              odds: 2.8,
-              draw: 6,
-              age: 4,
-              daysRest: 21,
-              jockeyWinRate: 28.5,
-              trainerForm: 32.0,
-              speedRating: 112
-            },
-            {
-              name: "Warrior King",
-              number: 2,
-              jockey: "Frankie Dettori",
-              trainer: "John Gosden",
-              weight: 133,
-              form: "2112",
-              odds: 3.5,
-              draw: 3,
-              age: 5,
-              daysRest: 28,
-              jockeyWinRate: 31.2,
-              trainerForm: 29.8,
-              speedRating: 110
-            },
-            {
-              name: "Emperor's Choice",
-              number: 3,
-              jockey: "William Buick",
-              trainer: "Charlie Appleby",
-              weight: 133,
-              form: "11124",
-              odds: 4.0,
-              draw: 4,
-              age: 4,
-              daysRest: 14,
-              jockeyWinRate: 25.3,
-              trainerForm: 38.5,
-              speedRating: 109
-            }
-          ]
-        }
-      ]
-    },
-    {
-      racecourse: "York",
-      races: [
-        {
-          id: "york-1500",
-          name: "3:00 Sprint Cup",
-          time: "15:00",
-          distance: "6f",
-          going: "Soft",
-          class: "Class 2",
-          horses: [
-            {
-              name: "Speed Demon",
-              number: 1,
-              jockey: "Jim Crowley",
-              trainer: "Roger Varian",
-              weight: 128,
-              form: "1112",
-              odds: 3.0,
-              draw: 2,
-              age: 4,
-              daysRest: 21,
-              jockeyWinRate: 19.8,
-              trainerForm: 21.3,
-              speedRating: 110
-            },
-            {
-              name: "Lightning Bolt",
-              number: 2,
-              jockey: "Oisin Murphy",
-              trainer: "Andrew Balding",
-              weight: 130,
-              form: "21131",
-              odds: 3.8,
-              draw: 5,
-              age: 5,
-              daysRest: 28,
-              jockeyWinRate: 22.7,
-              trainerForm: 24.5,
-              speedRating: 108
-            },
-            {
-              name: "Rocket Man",
-              number: 3,
-              jockey: "Tom Marquand",
-              trainer: "William Haggas",
-              weight: 126,
-              form: "31211",
-              odds: 4.5,
-              draw: 1,
-              age: 3,
-              daysRest: 14,
-              jockeyWinRate: 21.4,
-              trainerForm: 27.6,
-              speedRating: 106
-            }
-          ]
-        }
-      ]
+  try {
+    const racecards = await fetchAPI<any>('/racecards/standard');
+    
+    if (!racecards?.racecards || !Array.isArray(racecards.racecards)) {
+      throw new Error('Invalid racecards data structure');
     }
-  ];
 
-  return convertAPIDataToRaceData(mockData);
+    const allRaces: RaceData[] = [];
+
+    for (const racecard of racecards.racecards) {
+      try {
+        const enrichedRace = await enrichRaceData(racecard);
+        if (enrichedRace) {
+          allRaces.push(enrichedRace);
+        }
+      } catch (error) {
+        console.error(`Failed to enrich race ${racecard.race_id}:`, error);
+      }
+    }
+
+    return allRaces;
+  } catch (error) {
+    throw new Error(`Failed to fetch races: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
-function convertAPIDataToRaceData(apiData: RaceAPIResponse[]): RaceData[] {
-  const allRaces: RaceData[] = [];
+async function enrichRaceData(racecard: any): Promise<RaceData | null> {
+  if (!racecard?.runners || !Array.isArray(racecard.runners)) {
+    return null;
+  }
 
-  apiData.forEach(racecourse => {
-    racecourse.races.forEach(race => {
-      const raceData: RaceData = {
-        id: race.id,
-        raceName: race.name,
-        trackName: racecourse.racecourse,
-        distance: race.distance,
-        raceTime: race.time,
-        horses: race.horses.map(horse => ({
+  const horses = await Promise.all(
+    racecard.runners.map(async (runner: any) => {
+      try {
+        const horseData = await getHorseEnrichment(runner);
+        const jockeyData = await getJockeyEnrichment(runner);
+        const trainerData = await getTrainerEnrichment(runner);
+
+        const lastRunDate = runner.last_run_date ? new Date(runner.last_run_date) : null;
+        const daysSinceLastRun = lastRunDate 
+          ? Math.floor((Date.now() - lastRunDate.getTime()) / (1000 * 60 * 60 * 24))
+          : 30;
+
+        return {
           metrics: {
-            horseName: horse.name,
-            recentForm: horse.form,
-            speedFigure: horse.speedRating || 90,
-            weightCarried: horse.weight,
-            courseDistanceRecord: "Unknown",
-            daysSinceLastRun: horse.daysRest || 21
+            horseName: runner.horse_name || 'Unknown',
+            recentForm: runner.form || 'N/A',
+            speedFigure: horseData?.speedRating || 85,
+            weightCarried: runner.weight_lbs || runner.weight || 126,
+            courseDistanceRecord: horseData?.courseDistanceRecord || 'Unknown',
+            daysSinceLastRun,
           },
           human: {
-            jockeyName: horse.jockey,
-            jockeyWinRate: horse.jockeyWinRate || 20,
-            trainerName: horse.trainer,
-            trainerForm: horse.trainerForm || 25
+            jockeyName: runner.jockey_name || 'Unknown',
+            jockeyWinRate: jockeyData?.winRate || 15,
+            trainerName: runner.trainer_name || 'Unknown',
+            trainerForm: trainerData?.formRating || 20,
+            comboHistory: trainerData?.jockeyCombo || 'N/A',
           },
           context: {
-            drawPosition: horse.draw || horse.number,
-            goingPreference: "Good",
-            currentGoing: race.going || "Good",
-            classShift: race.class || "Unknown"
+            drawPosition: runner.draw || runner.stall_draw || 1,
+            goingPreference: runner.going_preference || 'Good',
+            currentGoing: racecard.going || 'Good',
+            classShift: racecard.race_class || racecard.class || 'Unknown',
           },
           market: {
-            currentOdds: horse.odds,
-            openingOdds: horse.odds * 1.1,
-            oddsMovement: horse.odds < (horse.odds * 1.1) ? "shortening" : "drifting"
-          }
-        }))
-      };
-      allRaces.push(raceData);
-    });
-  });
+            currentOdds: parseOdds(runner.forecast_price_decimal || runner.odds),
+            openingOdds: parseOdds(runner.forecast_price_decimal || runner.odds) * 1.05,
+            oddsMovement: 'stable',
+            paceProfile: runner.pace_figure || 'Unknown',
+            headgearChanges: runner.headgear || 'None',
+          },
+          advanced: {
+            normalizedSpeed: horseData?.normalizedSpeed,
+            accelerationProfile: horseData?.accelerationProfile,
+            trainerROI: trainerData?.roi,
+            historicalWinRate: horseData?.historicalWinRate,
+          },
+        };
+      } catch (error) {
+        console.error(`Failed to enrich runner ${runner.horse_name}:`, error);
+        return createFallbackHorseData(runner, racecard);
+      }
+    })
+  );
 
-  return allRaces;
+  return {
+    id: racecard.race_id || `race-${Date.now()}-${Math.random()}`,
+    raceName: racecard.race_name || racecard.race_title || 'Unknown Race',
+    trackName: racecard.course_name || racecard.course || 'Unknown Track',
+    distance: racecard.distance || racecard.race_distance || 'Unknown',
+    raceTime: racecard.off_time || racecard.race_time,
+    horses,
+  };
+}
+
+function createFallbackHorseData(runner: any, racecard: any) {
+  return {
+    metrics: {
+      horseName: runner.horse_name || 'Unknown',
+      recentForm: runner.form || 'N/A',
+      speedFigure: 85,
+      weightCarried: runner.weight_lbs || runner.weight || 126,
+      courseDistanceRecord: 'Unknown',
+      daysSinceLastRun: 21,
+    },
+    human: {
+      jockeyName: runner.jockey_name || 'Unknown',
+      jockeyWinRate: 15,
+      trainerName: runner.trainer_name || 'Unknown',
+      trainerForm: 20,
+    },
+    context: {
+      drawPosition: runner.draw || runner.stall_draw || 1,
+      goingPreference: 'Good',
+      currentGoing: racecard.going || 'Good',
+      classShift: racecard.race_class || racecard.class || 'Unknown',
+    },
+    market: {
+      currentOdds: parseOdds(runner.forecast_price_decimal || runner.odds),
+      openingOdds: parseOdds(runner.forecast_price_decimal || runner.odds) * 1.05,
+      oddsMovement: 'stable',
+    },
+  };
+}
+
+async function getHorseEnrichment(runner: any) {
+  if (!runner.horse_id) return null;
+
+  try {
+    const [results, distanceTimes, standard] = await Promise.all([
+      fetchAPI<any>(`/horses/${runner.horse_id}/results`).catch(() => null),
+      fetchAPI<any>(`/horses/${runner.horse_id}/analysis/distance-times`).catch(() => null),
+      fetchAPI<any>(`/horses/${runner.horse_id}/standard`).catch(() => null),
+    ]);
+
+    const recentWins = results?.results?.filter((r: any) => r.position === 1).length || 0;
+    const totalRuns = results?.results?.length || 1;
+    
+    return {
+      speedRating: standard?.speed_figure || calculateSpeedFromResults(results),
+      courseDistanceRecord: formatCourseDistanceRecord(results),
+      normalizedSpeed: distanceTimes?.average_time || 0,
+      accelerationProfile: analyzeAcceleration(distanceTimes),
+      historicalWinRate: (recentWins / totalRuns) * 100,
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+async function getJockeyEnrichment(runner: any) {
+  if (!runner.jockey_id) return null;
+
+  try {
+    const results = await fetchAPI<any>(`/jockeys/${runner.jockey_id}/results`).catch(() => null);
+    
+    if (!results?.results) return null;
+
+    const wins = results.results.filter((r: any) => r.position === 1).length;
+    const total = results.results.length;
+
+    return {
+      winRate: total > 0 ? (wins / total) * 100 : 15,
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+async function getTrainerEnrichment(runner: any) {
+  if (!runner.trainer_id) return null;
+
+  try {
+    const [results, jockeyAnalysis] = await Promise.all([
+      fetchAPI<any>(`/trainers/${runner.trainer_id}/results`).catch(() => null),
+      fetchAPI<any>(`/trainers/${runner.trainer_id}/analysis/jockeys`).catch(() => null),
+    ]);
+
+    const wins = results?.results?.filter((r: any) => r.position === 1).length || 0;
+    const total = results?.results?.length || 1;
+    const formRating = (wins / total) * 100;
+
+    const jockeyCombo = jockeyAnalysis?.jockeys?.find(
+      (j: any) => j.jockey_id === runner.jockey_id
+    );
+
+    return {
+      formRating,
+      roi: calculateROI(results?.results || []),
+      jockeyCombo: jockeyCombo ? `${jockeyCombo.wins}/${jockeyCombo.runs}` : 'N/A',
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+function parseOdds(odds: any): number {
+  if (typeof odds === 'number') return odds;
+  if (typeof odds === 'string') {
+    if (odds.includes('/')) {
+      const [num, denom] = odds.split('/').map(Number);
+      return (num / denom) + 1;
+    }
+    const parsed = parseFloat(odds);
+    return isNaN(parsed) ? 5.0 : parsed;
+  }
+  return 5.0;
+}
+
+function calculateSpeedFromResults(results: any): number {
+  if (!results?.results || results.results.length === 0) return 85;
+  
+  const recentResults = results.results.slice(0, 5);
+  const avgPosition = recentResults.reduce((sum: number, r: any) => sum + (r.position || 10), 0) / recentResults.length;
+  
+  return Math.max(60, Math.min(120, 100 - (avgPosition - 1) * 5));
+}
+
+function formatCourseDistanceRecord(results: any): string {
+  if (!results?.results) return 'Unknown';
+  
+  const relevantRaces = results.results.filter((r: any) => r.position && r.position <= 3).slice(0, 3);
+  if (relevantRaces.length === 0) return 'No CD record';
+  
+  return relevantRaces.map((r: any) => r.position).join('-');
+}
+
+function analyzeAcceleration(distanceTimes: any): string {
+  if (!distanceTimes?.times || distanceTimes.times.length === 0) return 'Unknown';
+  
+  const times = distanceTimes.times;
+  if (times.length < 2) return 'Limited data';
+  
+  const trend = times[times.length - 1] - times[0];
+  if (trend < 0) return 'Improving';
+  if (trend > 0) return 'Declining';
+  return 'Stable';
+}
+
+function calculateROI(results: any[]): number {
+  if (!results || results.length === 0) return 0;
+  
+  let totalStake = results.length;
+  let totalReturn = 0;
+  
+  results.forEach((result: any) => {
+    if (result.position === 1 && result.odds) {
+      totalReturn += parseOdds(result.odds);
+    }
+  });
+  
+  return ((totalReturn - totalStake) / totalStake) * 100;
 }

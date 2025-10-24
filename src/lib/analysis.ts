@@ -2,12 +2,13 @@ import { RaceData, PredictionResult } from './types';
 
 export async function analyzeRace(race: RaceData): Promise<PredictionResult> {
   const raceDataStr = JSON.stringify(race.horses, null, 2);
+  const raceTimeStr = race.raceTime ? `Race Time: ${race.raceTime}` : '';
   
   const promptText = `You are an expert horse racing analyst with deep knowledge of form analysis, pace dynamics, jockey/trainer statistics, and market signals. Analyze the following race data and predict the most likely winner.
 
 Race: ${race.raceName} at ${race.trackName}
 Distance: ${race.distance}
-${race.raceTime ? `Race Time: ${race.raceTime}` : ''}
+${raceTimeStr}
 
 Horses and their comprehensive data:
 ${raceDataStr}
