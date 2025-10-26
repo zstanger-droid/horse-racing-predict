@@ -12,13 +12,12 @@ The app processes structured racing data through AI analysis, manages prediction
 
 ## Essential Features
 
-### Automatic Race Data Generation
-- **Functionality**: Application generates realistic race data with comprehensive racing metrics including horse histories, jockey/trainer statistics, and performance data using sophisticated simulation algorithms
-- **Purpose**: Provide instant access to realistic racing information for AI analysis without requiring external API dependencies
-- **Trigger**: Automatic on app load, or manual generation via "New Races" button
-- **Progression**: App loads → Generates realistic race data with varied racecourses, horses, and metrics → Displays race count → Ready for analysis
-- **Success criteria**: Realistic races generated with varied metrics, proper data structure for AI analysis, instant generation, clear loading state
-- **Note**: Browser-based applications cannot directly connect to external racing APIs due to CORS (Cross-Origin Resource Sharing) security restrictions. The data generator creates realistic racing scenarios that provide excellent training data for the AI prediction system.
+### Live Race Data Integration
+- **Functionality**: Application connects to The Racing API to fetch real-time race data including racecards, horse information, jockey/trainer statistics, and comprehensive performance metrics
+- **Purpose**: Provide access to live, accurate racing information from professional data sources for AI analysis
+- **Trigger**: Automatic on app load, or manual refresh via "New Races" button
+- **Progression**: App loads → Fetches racecards from API → For each race, retrieves detailed runner information → Enriches with horse/jockey/trainer analysis data → Displays race count → Ready for analysis
+- **Success criteria**: Successfully authenticates with Racing API, handles rate limits gracefully, fetches up to 10 races with complete data, clear loading states, proper error handling for API failures
 
 ### AI-Powered Race Analysis with Gemini
 - **Functionality**: Gemini analyzes each race using the comprehensive metrics framework (performance, human influence, context, market signals, advanced modeling)
@@ -57,12 +56,14 @@ The app processes structured racing data through AI analysis, manages prediction
 
 ## Edge Case Handling
 
-- **Incomplete Race Data**: System generates complete data sets, ensuring all critical metrics are present for analysis
-- **Data Generation Failures**: Graceful error handling with retry options, previously generated data remains accessible
+- **Incomplete Race Data**: API may return partial data - system fills in reasonable defaults and flags incomplete information in the UI
+- **API Rate Limits**: Graceful handling with exponential backoff, user notification if rate limited, cached data remains accessible
+- **Network Failures**: Retry logic with timeout handling, clear error messages, ability to use previously fetched data
 - **Simultaneous Race Times**: Clear visual grouping by race time with proper scheduling across racecourses
 - **Conflicting Signals**: AI explanation addresses contradictory metrics (e.g., strong form but poor draw) in reasoning
 - **No Clear Winner**: Confidence scores reflect uncertainty, system may flag races as "too close to call"
-- **External API Integration**: For future versions requiring live racing data, a backend proxy service would be needed to handle CORS restrictions and API authentication
+- **Authentication Failures**: Clear error messaging if API credentials are invalid, instructions for updating credentials
+- **Empty Race Cards**: Handle days with no races scheduled, provide informative messaging to user
 
 ## Design Direction
 

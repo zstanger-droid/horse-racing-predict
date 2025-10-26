@@ -30,9 +30,11 @@ function App() {
     try {
       const todaysRaces = await fetchTodaysRaces();
       setRaces(todaysRaces);
-      toast.success(`Loaded ${todaysRaces.length} races with comprehensive racing data`);
+      toast.success(`Loaded ${todaysRaces.length} races from The Racing API`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to load races');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load races';
+      toast.error(`API Error: ${errorMessage}`);
+      console.error('Failed to fetch races:', error);
     } finally {
       setIsFetching(false);
     }
@@ -117,7 +119,7 @@ function App() {
                 disabled={isFetching}
               >
                 <ArrowsClockwise size={16} className="mr-2" />
-                {isFetching ? 'Generating...' : 'New Races'}
+                {isFetching ? 'Loading...' : 'New Races'}
               </Button>
               {races.length > 0 && (
                 <Badge variant="secondary" className="text-base px-4 py-2">
@@ -152,8 +154,8 @@ function App() {
                 <Lightning size={20} />
                 <AlertDescription>
                   {isFetching 
-                    ? 'Generating today\'s races with comprehensive racing data...' 
-                    : 'No races loaded. Click "Refresh Data" to generate today\'s races.'}
+                    ? 'Fetching live race data from The Racing API...' 
+                    : 'No races loaded. Click "New Races" to fetch today\'s races from The Racing API.'}
                 </AlertDescription>
               </Alert>
             ) : (
