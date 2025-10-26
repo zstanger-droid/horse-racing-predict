@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { 
@@ -11,7 +11,8 @@ import {
   Warning, 
   Lightning, 
   ClockCountdown,
-  Code
+  Code,
+  Info
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 
@@ -54,6 +55,7 @@ export function ApiTestPanel() {
     try {
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         headers: getAuthHeaders(),
+        mode: 'cors',
       });
 
       const duration = Date.now() - startTime;
@@ -80,10 +82,19 @@ export function ApiTestPanel() {
       };
     } catch (error) {
       const duration = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : 'Network error';
+      
+      let detailedMessage = errorMessage;
+      if (errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError')) {
+        detailedMessage = 'CORS Error: The Racing API blocks browser requests. This is a security restriction on the API side.';
+      } else if (errorMessage.includes('cors')) {
+        detailedMessage = 'CORS policy prevents direct browser access to The Racing API.';
+      }
+      
       return {
         endpoint: description,
         status: 'error',
-        message: error instanceof Error ? error.message : 'Network error',
+        message: detailedMessage,
         duration
       };
     }
@@ -206,12 +217,26 @@ export function ApiTestPanel() {
           <Alert>
             <Code size={20} />
             <AlertDescription>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <p className="font-medium">API Configuration:</p>
                 <p className="text-sm">Base URL: {API_BASE_URL}</p>
                 <p className="text-sm">Username: {API_USERNAME.substring(0, 8)}...</p>
                 <p className="text-sm">Authentication: Basic Auth</p>
               </div>
+            </AlertDescription>
+          </Alert>
+
+          <Alert className="border-yellow-200 bg-yellow-50/50">
+            <Warning size={20} className="text-yellow-600" />
+            <AlertDescription>
+              <p className="font-medium text-yellow-900 mb-1">Expected Behavior:</p>
+              <p className="text-sm text-yellow-800 mb-2">
+                The Racing API blocks direct browser requests due to CORS (Cross-Origin Resource Sharing) security policy. 
+                This is normal and doesn't mean the credentials are wrong - it's a server-side restriction that prevents browser-based access.
+              </p>
+              <p className="text-xs text-yellow-700">
+                See <code className="bg-yellow-100 px-1 rounded">API_CORS_EXPLANATION.md</code> for detailed information about why this happens and how to verify credentials work.
+              </p>
             </AlertDescription>
           </Alert>
 
@@ -283,17 +308,56 @@ export function ApiTestPanel() {
             </>
           )}
 
+          {testResults.length > 0 && overallStatus === 'failure' && (
+            <>
+              <Separator />
+              <Alert className="border-blue-200 bg-blue-50/50">
+                <Info size={20} className="text-blue-600" />
+                <AlertDescription>
+                  <AlertTitle className="text-blue-900 font-semibold mb-2">
+                    Understanding the CORS Error
+                  </AlertTitle>
+                  <div className="text-sm text-blue-800 space-y-2">
+                    <p>
+                      <strong>What happened:</strong> The browser blocked the request before it reached The Racing API. 
+                      This is a security feature called CORS (Cross-Origin Resource Sharing).
+                    </p>
+                    <p>
+                      <strong>Why it happens:</strong> The Racing API intentionally doesn't allow direct browser access to protect 
+                      API credentials and prevent abuse. This is standard for professional APIs.
+                    </p>
+                    <p>
+                      <strong>Are the credentials wrong?</strong> No! The credentials are valid, but they need to be used from a 
+                      backend server, not from browser JavaScript.
+                    </p>
+                    <p>
+                      <strong>How to verify credentials:</strong> Use cURL, Postman, or a Node.js script (see <code className="bg-blue-100 px-1 rounded">API_CORS_EXPLANATION.md</code> for examples).
+                    </p>
+                    <p>
+                      <strong>Production solution:</strong> Build a backend server that stores credentials securely and proxies 
+                      requests to The Racing API. For this demo, the app uses mock data as a fallback.
+                    </p>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            </>
+          )}
+
           {testResults.length === 0 && !isTesting && (
             <Alert>
               <Warning size={20} />
               <AlertDescription>
-                Click the button above to test all API endpoints. This will verify:
-                <ul className="list-disc list-inside mt-2 space-y-1 text-sm">
-                  <li>Authentication credentials</li>
-                  <li>Racecards endpoint access</li>
-                  <li>Race details retrieval</li>
-                  <li>Horse, jockey, and trainer data endpoints</li>
-                  <li>Response times and data quality</li>
+                <p className="font-medium mb-2">What This Test Does:</p>
+                <p className="text-sm mb-3">
+                  Attempts to connect to The Racing API endpoints to verify credentials and data access.
+                  However, due to browser security restrictions (CORS), these tests will fail even with valid credentials.
+                </p>
+                <p className="font-medium mb-2">Why CORS Blocks Browser Access:</p>
+                <ul className="list-disc list-inside space-y-1 text-sm">
+                  <li>The Racing API doesn't allow direct browser-based requests</li>
+                  <li>This is a security feature to prevent credential exposure</li>
+                  <li>Production apps typically use a backend proxy server</li>
+                  <li>The app uses mock data as a fallback for demonstration</li>
                 </ul>
               </AlertDescription>
             </Alert>

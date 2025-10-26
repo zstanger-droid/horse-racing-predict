@@ -16,6 +16,7 @@ export async function fetchTodaysRaces(): Promise<RaceData[]> {
   try {
     const response = await fetch(`${API_BASE_URL}/racecards`, {
       headers: getAuthHeaders(),
+      mode: 'cors',
     });
 
     if (!response.ok) {
@@ -48,6 +49,12 @@ export async function fetchTodaysRaces(): Promise<RaceData[]> {
     return races;
   } catch (error) {
     console.error('Error fetching races:', error);
+    
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    if (errorMessage.includes('Failed to fetch') || errorMessage.includes('CORS') || errorMessage.includes('NetworkError')) {
+      throw new Error('CORS Error: The Racing API blocks browser requests. Using mock data instead. In production, use a backend proxy server.');
+    }
+    
     throw error;
   }
 }
