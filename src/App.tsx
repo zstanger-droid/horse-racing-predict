@@ -8,9 +8,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Lightning, Trophy, ChartBar, ClockCountdown, ArrowsClockwise } from '@phosphor-icons/react';
+import { Lightning, Trophy, ChartBar, ClockCountdown, ArrowsClockwise, Flask } from '@phosphor-icons/react';
 import { RacecourseSection } from '@/components/RacecourseSection';
 import { PredictionCard } from '@/components/PredictionCard';
+import { ApiTestPanel } from '@/components/ApiTestPanel';
 import { RaceData, PredictionResult, AnalysisSession } from '@/lib/types';
 import { analyzeRace, selectTopFive } from '@/lib/analysis';
 import { fetchTodaysRaces } from '@/lib/api';
@@ -132,8 +133,12 @@ function App() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="analysis" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 max-w-md">
+        <Tabs defaultValue="api-test" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 max-w-2xl">
+            <TabsTrigger value="api-test">
+              <Flask size={16} className="mr-2" />
+              API Test
+            </TabsTrigger>
             <TabsTrigger value="analysis">
               <Lightning size={16} className="mr-2" />
               Analysis
@@ -147,6 +152,10 @@ function App() {
               History
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="api-test" className="space-y-6">
+            <ApiTestPanel />
+          </TabsContent>
 
           <TabsContent value="analysis" className="space-y-6">
             {races.length === 0 ? (
