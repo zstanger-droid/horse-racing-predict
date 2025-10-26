@@ -1,10 +1,19 @@
 import { RaceData } from './types';
 
-const API_BASE_URL = 'https://api.theracingapi.com/v1';
+const USE_PROXY = import.meta.env.VITE_USE_PROXY === 'true';
+const PROXY_URL = import.meta.env.VITE_PROXY_URL || 'http://localhost:3001/api';
+const API_BASE_URL = USE_PROXY ? PROXY_URL : 'https://api.theracingapi.com/v1';
+
 const API_USERNAME = 'UBIeJUiwIvVmo7BQLIP2nlem';
 const API_PASSWORD = 'UHBxm5l0SwmMcde9Asi6LCmA';
 
 function getAuthHeaders(): HeadersInit {
+  if (USE_PROXY) {
+    return {
+      'Content-Type': 'application/json',
+    };
+  }
+  
   const credentials = btoa(`${API_USERNAME}:${API_PASSWORD}`);
   return {
     'Authorization': `Basic ${credentials}`,
@@ -20,7 +29,8 @@ export async function fetchTodaysRaces(): Promise<RaceData[]> {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status} ${response.statusText}`);
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(`API Error: ${response.status} ${response.statusText} - ${errorData.message || ''}`);
     }
 
     const data = await response.json();
@@ -52,7 +62,10 @@ export async function fetchTodaysRaces(): Promise<RaceData[]> {
     
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     if (errorMessage.includes('Failed to fetch') || errorMessage.includes('CORS') || errorMessage.includes('NetworkError')) {
-      throw new Error('CORS Error: The Racing API blocks browser requests. Using mock data instead. In production, use a backend proxy server.');
+      const proxyMessage = USE_PROXY 
+        ? `Cannot connect to proxy server at ${PROXY_URL}. Make sure your backend proxy is running.`
+        : 'CORS Error: The Racing API blocks browser requests. To fix this, set up a backend proxy server (see BACKEND_PROXY_GUIDE.md).';
+      throw new Error(proxyMessage);
     }
     
     throw error;

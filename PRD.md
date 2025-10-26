@@ -13,11 +13,25 @@ The app processes structured racing data through AI analysis, manages prediction
 ## Essential Features
 
 ### Live Race Data Integration
-- **Functionality**: Application connects to The Racing API to fetch real-time race data including racecards, horse information, jockey/trainer statistics, and comprehensive performance metrics
+- **Functionality**: Application connects to The Racing API to fetch real-time race data including racecards, horse information, jockey/trainer statistics, and comprehensive performance metrics. Due to CORS restrictions, requires a backend proxy server for browser access.
 - **Purpose**: Provide access to live, accurate racing information from professional data sources for AI analysis
 - **Trigger**: Automatic on app load, or manual refresh via "New Races" button
-- **Progression**: App loads → Fetches racecards from API → For each race, retrieves detailed runner information → Enriches with horse/jockey/trainer analysis data → Displays race count → Ready for analysis
-- **Success criteria**: Successfully authenticates with Racing API, handles rate limits gracefully, fetches up to 10 races with complete data, clear loading states, proper error handling for API failures
+- **Progression**: App loads → Fetches racecards from API (via proxy) → For each race, retrieves detailed runner information → Enriches with horse/jockey/trainer analysis data → Displays race count → Ready for analysis
+- **Success criteria**: Successfully connects through proxy server, handles rate limits gracefully, fetches up to 10 races with complete data, clear loading states, proper error handling for API failures, clear messaging if proxy is not configured
+
+### Backend Proxy Server
+- **Functionality**: A Node.js server that acts as an intermediary between the browser app and The Racing API, bypassing CORS restrictions while securely handling API credentials
+- **Purpose**: Enable browser-based access to The Racing API which blocks direct browser requests due to CORS security policies
+- **Trigger**: Started manually by developer before running the app, or deployed to a hosting platform for production use
+- **Progression**: Developer starts proxy server → Proxy listens on port 3001 → Frontend configured to use proxy via environment variables → All API requests route through proxy → Proxy adds authentication and forwards to Racing API → Returns data to frontend
+- **Success criteria**: Proxy server runs reliably, handles all Racing API endpoints, properly authenticates requests, returns data with correct CORS headers, includes health check endpoint, provides clear console logging, includes comprehensive documentation for setup and deployment
+
+### API Connection Testing
+- **Functionality**: Dedicated test panel that verifies connectivity to The Racing API through various endpoints (racecards, race details, horse data, jockey stats, trainer stats)
+- **Purpose**: Help developers diagnose connection issues, verify proxy setup, and understand CORS restrictions
+- **Trigger**: User navigates to "API Test" tab and clicks "Run API Connection Tests"
+- **Progression**: Click test → Attempts connection to racecards endpoint → If successful, tests race details → Tests horse, jockey, and trainer endpoints → Displays results with timing and status → Shows detailed error messages if failures occur
+- **Success criteria**: Clear visual feedback for each test (success/failure), helpful error messages that explain CORS issues, links to setup documentation, shows whether proxy mode is enabled, displays response times and data samples
 
 ### AI-Powered Race Analysis with Gemini
 - **Functionality**: Gemini analyzes each race using the comprehensive metrics framework (performance, human influence, context, market signals, advanced modeling)

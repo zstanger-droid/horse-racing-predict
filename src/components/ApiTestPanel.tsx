@@ -25,11 +25,20 @@ interface TestResult {
   data?: any;
 }
 
-const API_BASE_URL = 'https://api.theracingapi.com/v1';
+const USE_PROXY = import.meta.env.VITE_USE_PROXY === 'true';
+const PROXY_URL = import.meta.env.VITE_PROXY_URL || 'http://localhost:3001/api';
+const API_BASE_URL = USE_PROXY ? PROXY_URL : 'https://api.theracingapi.com/v1';
+
 const API_USERNAME = 'UBIeJUiwIvVmo7BQLIP2nlem';
 const API_PASSWORD = 'UHBxm5l0SwmMcde9Asi6LCmA';
 
 function getAuthHeaders(): HeadersInit {
+  if (USE_PROXY) {
+    return {
+      'Content-Type': 'application/json',
+    };
+  }
+  
   const credentials = btoa(`${API_USERNAME}:${API_PASSWORD}`);
   return {
     'Authorization': `Basic ${credentials}`,
@@ -85,10 +94,16 @@ export function ApiTestPanel() {
       const errorMessage = error instanceof Error ? error.message : 'Network error';
       
       let detailedMessage = errorMessage;
-      if (errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError')) {
-        detailedMessage = 'CORS Error: The Racing API blocks browser requests. This is a security restriction on the API side.';
-      } else if (errorMessage.includes('cors')) {
-        detailedMessage = 'CORS policy prevents direct browser access to The Racing API.';
+      if (!USE_PROXY) {
+        if (errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError')) {
+          detailedMessage = 'CORS Error: The Racing API blocks browser requests. Set up a backend proxy to enable API access (see BACKEND_PROXY_GUIDE.md).';
+        } else if (errorMessage.includes('cors')) {
+          detailedMessage = 'CORS policy prevents direct browser access to The Racing API. Use a backend proxy server.';
+        }
+      } else {
+        if (errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError')) {
+          detailedMessage = `Cannot connect to proxy server at ${PROXY_URL}. Make sure it's running.`;
+        }
       }
       
       return {
@@ -219,26 +234,47 @@ export function ApiTestPanel() {
             <AlertDescription>
               <div className="space-y-2">
                 <p className="font-medium">API Configuration:</p>
+                <p className="text-sm">Mode: {USE_PROXY ? 'Proxy Server' : 'Direct (will fail due to CORS)'}</p>
                 <p className="text-sm">Base URL: {API_BASE_URL}</p>
-                <p className="text-sm">Username: {API_USERNAME.substring(0, 8)}...</p>
-                <p className="text-sm">Authentication: Basic Auth</p>
+                {!USE_PROXY && (
+                  <>
+                    <p className="text-sm">Username: {API_USERNAME.substring(0, 8)}...</p>
+                    <p className="text-sm">Authentication: Basic Auth</p>
+                  </>
+                )}
               </div>
             </AlertDescription>
           </Alert>
 
-          <Alert className="border-yellow-200 bg-yellow-50/50">
-            <Warning size={20} className="text-yellow-600" />
-            <AlertDescription>
-              <p className="font-medium text-yellow-900 mb-1">Expected Behavior:</p>
-              <p className="text-sm text-yellow-800 mb-2">
-                The Racing API blocks direct browser requests due to CORS (Cross-Origin Resource Sharing) security policy. 
-                This is normal and doesn't mean the credentials are wrong - it's a server-side restriction that prevents browser-based access.
-              </p>
-              <p className="text-xs text-yellow-700">
-                See <code className="bg-yellow-100 px-1 rounded">API_CORS_EXPLANATION.md</code> for detailed information about why this happens and how to verify credentials work.
-              </p>
-            </AlertDescription>
-          </Alert>
+          {USE_PROXY ? (
+            <Alert className="border-blue-200 bg-blue-50/50">
+              <Info size={20} className="text-blue-600" />
+              <AlertDescription>
+                <p className="font-medium text-blue-900 mb-1">Proxy Mode Enabled</p>
+                <p className="text-sm text-blue-800 mb-2">
+                  The app is configured to use a backend proxy server at <code className="bg-blue-100 px-1 rounded">{PROXY_URL}</code>.
+                  Make sure your proxy server is running before testing.
+                </p>
+                <p className="text-xs text-blue-700">
+                  See <code className="bg-blue-100 px-1 rounded">BACKEND_PROXY_GUIDE.md</code> for setup instructions.
+                </p>
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <Alert className="border-yellow-200 bg-yellow-50/50">
+              <Warning size={20} className="text-yellow-600" />
+              <AlertDescription>
+                <p className="font-medium text-yellow-900 mb-1">Direct API Mode (Will Fail)</p>
+                <p className="text-sm text-yellow-800 mb-2">
+                  The Racing API blocks direct browser requests due to CORS (Cross-Origin Resource Sharing) security policy. 
+                  This is normal and doesn't mean the credentials are wrong - it's a server-side restriction that prevents browser-based access.
+                </p>
+                <p className="text-xs text-yellow-700">
+                  To enable API access, set up a backend proxy server. See <code className="bg-yellow-100 px-1 rounded">BACKEND_PROXY_GUIDE.md</code> for detailed setup instructions.
+                </p>
+              </AlertDescription>
+            </Alert>
+          )}
 
           <Button 
             onClick={runFullTest} 
@@ -315,28 +351,42 @@ export function ApiTestPanel() {
                 <Info size={20} className="text-blue-600" />
                 <AlertDescription>
                   <AlertTitle className="text-blue-900 font-semibold mb-2">
-                    Understanding the CORS Error
+                    {USE_PROXY ? 'Proxy Server Connection Failed' : 'Understanding the CORS Error'}
                   </AlertTitle>
                   <div className="text-sm text-blue-800 space-y-2">
-                    <p>
-                      <strong>What happened:</strong> The browser blocked the request before it reached The Racing API. 
-                      This is a security feature called CORS (Cross-Origin Resource Sharing).
-                    </p>
-                    <p>
-                      <strong>Why it happens:</strong> The Racing API intentionally doesn't allow direct browser access to protect 
-                      API credentials and prevent abuse. This is standard for professional APIs.
-                    </p>
-                    <p>
-                      <strong>Are the credentials wrong?</strong> No! The credentials are valid, but they need to be used from a 
-                      backend server, not from browser JavaScript.
-                    </p>
-                    <p>
-                      <strong>How to verify credentials:</strong> Use cURL, Postman, or a Node.js script (see <code className="bg-blue-100 px-1 rounded">API_CORS_EXPLANATION.md</code> for examples).
-                    </p>
-                    <p>
-                      <strong>Production solution:</strong> Build a backend server that stores credentials securely and proxies 
-                      requests to The Racing API. For this demo, the app uses mock data as a fallback.
-                    </p>
+                    {USE_PROXY ? (
+                      <>
+                        <p>
+                          <strong>What happened:</strong> Cannot connect to the proxy server at {PROXY_URL}.
+                        </p>
+                        <p>
+                          <strong>How to fix:</strong> Make sure your backend proxy server is running. See <code className="bg-blue-100 px-1 rounded">BACKEND_PROXY_GUIDE.md</code> for setup instructions.
+                        </p>
+                        <p>
+                          <strong>Quick test:</strong> Open {PROXY_URL.replace('/api', '')}/health in your browser to verify the proxy is running.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p>
+                          <strong>What happened:</strong> The browser blocked the request before it reached The Racing API. 
+                          This is a security feature called CORS (Cross-Origin Resource Sharing).
+                        </p>
+                        <p>
+                          <strong>Why it happens:</strong> The Racing API intentionally doesn't allow direct browser access to protect 
+                          API credentials and prevent abuse. This is standard for professional APIs.
+                        </p>
+                        <p>
+                          <strong>Are the credentials wrong?</strong> No! The credentials are valid, but they need to be used from a 
+                          backend server, not from browser JavaScript.
+                        </p>
+                        <p>
+                          <strong>How to fix:</strong> Set up a backend proxy server following the instructions in <code className="bg-blue-100 px-1 rounded">BACKEND_PROXY_GUIDE.md</code>. 
+                          Then set environment variables <code className="bg-blue-100 px-1 rounded">VITE_USE_PROXY=true</code> and 
+                          <code className="bg-blue-100 px-1 rounded">VITE_PROXY_URL=http://localhost:3001/api</code>.
+                        </p>
+                      </>
+                    )}
                   </div>
                 </AlertDescription>
               </Alert>
@@ -350,15 +400,28 @@ export function ApiTestPanel() {
                 <p className="font-medium mb-2">What This Test Does:</p>
                 <p className="text-sm mb-3">
                   Attempts to connect to The Racing API endpoints to verify credentials and data access.
-                  However, due to browser security restrictions (CORS), these tests will fail even with valid credentials.
                 </p>
-                <p className="font-medium mb-2">Why CORS Blocks Browser Access:</p>
-                <ul className="list-disc list-inside space-y-1 text-sm">
-                  <li>The Racing API doesn't allow direct browser-based requests</li>
-                  <li>This is a security feature to prevent credential exposure</li>
-                  <li>Production apps typically use a backend proxy server</li>
-                  <li>The app uses mock data as a fallback for demonstration</li>
-                </ul>
+                {USE_PROXY ? (
+                  <>
+                    <p className="font-medium mb-2">Proxy Mode:</p>
+                    <ul className="list-disc list-inside space-y-1 text-sm">
+                      <li>Tests will connect through your backend proxy at {PROXY_URL}</li>
+                      <li>Proxy server handles authentication with The Racing API</li>
+                      <li>Make sure proxy is running before testing</li>
+                      <li>See BACKEND_PROXY_GUIDE.md for setup instructions</li>
+                    </ul>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-medium mb-2">Direct Mode (Will Fail Due to CORS):</p>
+                    <ul className="list-disc list-inside space-y-1 text-sm">
+                      <li>The Racing API doesn't allow direct browser-based requests</li>
+                      <li>This is a security feature to prevent credential exposure</li>
+                      <li>Tests will fail even with valid credentials</li>
+                      <li>To enable API access, set up a backend proxy (see BACKEND_PROXY_GUIDE.md)</li>
+                    </ul>
+                  </>
+                )}
               </AlertDescription>
             </Alert>
           )}
