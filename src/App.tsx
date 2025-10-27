@@ -12,6 +12,7 @@ import { Lightning, Trophy, ChartBar, ClockCountdown, ArrowsClockwise, Flask } f
 import { RacecourseSection } from '@/components/RacecourseSection';
 import { PredictionCard } from '@/components/PredictionCard';
 import { ApiTestPanel } from '@/components/ApiTestPanel';
+import { ProxyStartupBanner } from '@/components/ProxyStartupBanner';
 import { RaceData, PredictionResult, AnalysisSession } from '@/lib/types';
 import { analyzeRace, selectTopFive } from '@/lib/analysis';
 import { fetchTodaysRaces } from '@/lib/api';
@@ -133,6 +134,8 @@ function App() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
+        <ProxyStartupBanner />
+        
         <Tabs defaultValue="api-test" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 max-w-2xl">
             <TabsTrigger value="api-test">

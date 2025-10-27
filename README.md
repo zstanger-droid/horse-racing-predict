@@ -13,65 +13,65 @@ An AI-powered horse racing prediction system that analyzes comprehensive perform
 - 🎨 **Professional UI**: Clean, data-focused design with Inter typography and racing-inspired color scheme
 - 🔧 **API Testing Panel**: Built-in diagnostics to test API connectivity and troubleshoot issues
 
-## Quick Start
+## 🚀 Quick Start
 
-### Option 1: With Live Racing Data (Recommended)
-
-To connect to The Racing API, you need to run a backend proxy server to bypass CORS restrictions:
+### ⚡ Two Simple Steps to Get Running
 
 #### Step 1: Start the Proxy Server
 
-**On Mac/Linux:**
-```bash
-chmod +x start-proxy.sh
-./start-proxy.sh
-```
+Open a **NEW terminal window** and run:
 
-**On Windows:**
-```bash
-start-proxy.bat
-```
-
-**Or manually:**
 ```bash
 node proxy-server.js
 ```
 
-Keep this terminal window open - the proxy must run while using the app.
+You should see:
+```
+🚀 Racing API Proxy Server
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📡 Server running on http://localhost:3001
+```
 
-#### Step 2: Configure & Start the App
+**⚠️ IMPORTANT: Keep this terminal window open!**
 
-The proxy starter script automatically creates a `.env` file. If you need to create it manually:
+Alternative startup scripts:
+- **Mac/Linux**: `./start-proxy.sh` (may need `chmod +x start-proxy.sh` first)
+- **Windows**: `start-proxy.bat`
 
-```bash
-# Create .env file
+#### Step 2: That's It! 🎉
+
+The app is already configured to use the proxy. A `.env` file has been created with:
+
+```env
 VITE_USE_PROXY=true
 VITE_PROXY_URL=http://localhost:3001/api
 ```
 
-Then start the app:
+If you need to restart the Spark app to pick up the config:
 ```bash
 npm run dev
 ```
 
-#### Step 3: Test the Connection
+#### Step 3: Test the Connection ✅
 
 1. Open the app in your browser
 2. Go to the **API Test** tab
 3. Click **"Run API Connection Tests"**
-4. You should see all tests pass ✅
+4. All tests should pass! ✓
 
-If tests fail, see [PROXY_SETUP.md](PROXY_SETUP.md) for detailed troubleshooting.
+If tests fail, see [START_HERE.md](START_HERE.md) or [PROXY_SETUP.md](PROXY_SETUP.md) for troubleshooting.
 
-### Option 2: Without Proxy (Tests Will Fail)
+---
 
-You can run the app without the proxy server, but API calls will fail due to CORS restrictions. This is useful to see the UI and understand what the proxy solves.
+### 💡 Why Do I Need This?
 
-```bash
-npm run dev
-```
+The Racing API blocks direct browser requests (CORS policy). The proxy server:
+- Runs on your computer
+- Acts as a secure bridge between the browser and the API
+- Stores credentials safely (never exposed to browser)
+- Is standard practice for professional APIs
 
-The **API Test** tab will explain why connections fail and how to fix it.
+---
 
 ## How It Works
 
