@@ -15,6 +15,7 @@ import {
   Info
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { ProxySetupGuide } from '@/components/ProxySetupGuide';
 
 interface TestResult {
   endpoint: string;
@@ -213,6 +214,10 @@ export function ApiTestPanel() {
 
   return (
     <div className="space-y-6">
+      {!USE_PROXY && (
+        <ProxySetupGuide />
+      )}
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
